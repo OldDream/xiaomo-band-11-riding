@@ -39,6 +39,7 @@ enum {
     QUESTION_TOP = 22,
     FIRST_BUTTON_TOP = 104,
     BUTTON_HEIGHT = 122,
+    IGNORE_BUTTON_HEIGHT = BUTTON_HEIGHT + 14, /* Keep the stock bottom row at y=499. */
     BUTTON_GAP = 8
 };
 
@@ -236,7 +237,7 @@ static bool layout_reminder(uint32_t reminder, uint32_t expected_label)
     align(question, ALIGN_TOP_MID, 0, QUESTION_TOP);
 
     for (size_t i = 0; i < 3; i++) {
-        set_size(buttons[i], SCREEN_WIDTH, BUTTON_HEIGHT);
+        set_size(buttons[i], SCREEN_WIDTH, i == 2 ? IGNORE_BUTTON_HEIGHT : BUTTON_HEIGHT);
         align(buttons[i], ALIGN_TOP_MID, 0, FIRST_BUTTON_TOP + (BUTTON_HEIGHT + BUTTON_GAP) * (int32_t)i);
         set_style(buttons[i], STYLE_RADIUS, 0, PART_MAIN);
         set_style(buttons[i], STYLE_RADIUS, 0, STATE_PRESSED);
@@ -252,8 +253,9 @@ static bool layout_reminder(uint32_t reminder, uint32_t expected_label)
 
 static bool eligible(void)
 {
-    return word(REMINDER_LAYER_SLOT) == registered_layer &&
-           halfword(RENDERED_REMINDER_KIND) == REMINDER_KIND &&
+    /* Reject other reminder kinds before reading the layer and sport. */
+    return halfword(RENDERED_REMINDER_KIND) == REMINDER_KIND &&
+           word(REMINDER_LAYER_SLOT) == registered_layer &&
            word(SPORTS_VIEW_KIND) == OUTDOOR_CYCLING;
 }
 
@@ -374,7 +376,7 @@ static const struct canopus_module_descriptor_v1 descriptor = {
     .abi_minor = CANOPUS_ABI_MINOR,
     .flags = CANOPUS_FLAG_REQUIRES_UI_DISPATCHER,
     .module_id = "ride_end_prompt",
-    .module_version = "0.1.3",
+    .module_version = "0.1.4",
     .build_id = "ride-end-reminder-179",
     .target_id = TARGET_ID,
     .prepare = prepare,

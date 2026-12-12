@@ -19,6 +19,7 @@ static unsigned char heap[0x1800];
 static uint32_t slot = REM, sport = 6, root = ROOT;
 static uint16_t kind = 0x3b;
 static unsigned posts, writes, layouts, heap_reads;
+static unsigned word_reads, kind_reads;
 static int lefts[3], widths[3], heights[3], tops[3];
 static void (*creation_event)(void *);
 static uint32_t layer = LAYER;
@@ -52,6 +53,7 @@ char reminder_host_byte(uintptr_t address)
 
 uint32_t word(uint32_t address)
 {
+    ++word_reads;
     switch (address) {
     case 0x200d2478:
         return layer;
@@ -74,6 +76,7 @@ uint32_t word(uint32_t address)
 uint16_t halfword(uint32_t address)
 {
     if (address == 0x2008d604) {
+        ++kind_reads;
         return kind;
     }
     assert(address >= BASE && address + 2 <= BASE + sizeof(heap));
@@ -316,7 +319,7 @@ static void actions(void)
 int main(void)
 {
     const struct canopus_module_descriptor_v1 *module = reminder_host_descriptor();
-    assert(strcmp((const char *)module->module_version, "0.1.3") == 0);
+    assert(strcmp((const char *)module->module_version, "0.1.4") == 0);
     build();
     struct canopus_context_v1 incomplete = ctx;
     incomplete.system = NULL;
@@ -334,6 +337,21 @@ int main(void)
     assert(module->activate(&ctx) == CANOPUS_SVC_ERR_STATE && subscriptions == 1);
     expect_status(&ctx, "等待户外骑行");
     assert(!queued && !posts && !writes);
+
+    /* Reject other reminder kinds before reading the layer, sport or object tree. */
+    kind = 0x3c;
+    unsigned words_before = word_reads, kinds_before = kind_reads, heap_before = heap_reads;
+    for (unsigned i = 0; i < 10000; ++i) {
+        last_label_created();
+    }
+    assert(kind_reads - kinds_before == 10000);
+    assert(word_reads == words_before && heap_reads == heap_before);
+    assert(!queued && !posts && !writes);
+    kind = 0x3b;
+    layer = 0;
+    last_label_created();
+    assert(!queued && !posts && !writes);
+    layer = LAYER;
 
     /* Bubble the native sequence. The final label is linked after creation. */
     created(LAYER, SCREEN);
@@ -357,6 +375,7 @@ int main(void)
     assert(hit(31, 300) == -1 && hit(180, 300) == -1);
     assert(hit(106, 340) == -1 && hit(106, 347) == -1);
     assert(hit(106, 348) == PAUSE_ACTION && hit(106, 428) == IGNORE_ACTION);
+    assert(hit(105, 491) == IGNORE_ACTION);
     for (int index = 0; index < 20; index++) {
         last_label_created();
     }
@@ -364,7 +383,8 @@ int main(void)
     dispatch();
     assert(layouts == 1);
     for (int i = 0; i < 3; i++) {
-        assert(widths[i] == 212 && heights[i] == 122 && tops[i] == 104 + 130 * i);
+        assert(widths[i] == 212 && heights[i] == (i == IGNORE_ACTION ? 136 : 122));
+        assert(tops[i] == 104 + 130 * i);
     }
 
     /* At x = 106, y = 300 the first completed layout selects native pause (button 1). */
@@ -374,6 +394,9 @@ int main(void)
     assert(hit(106, 234) == 1 && hit(106, 355) == 1);
     assert(hit(106, 356) == -1 && hit(106, 363) == -1);
     assert(hit(106, 364) == 2 && hit(106, 485) == 2);
+    assert(hit(105, 486) == IGNORE_ACTION && hit(105, 491) == IGNORE_ACTION);
+    assert(hit(0, 499) == IGNORE_ACTION && hit(211, 499) == IGNORE_ACTION);
+    assert(hit(105, 500) == -1);
     assert(hit(0, 300) == 1 && hit(211, 300) == 1 && hit(212, 300) == -1);
     actions();
     expect_status(&ctx, "三个按钮已放大");

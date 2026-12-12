@@ -1,12 +1,27 @@
-# 户外骑行结束提醒
+# 户外骑行结束提醒大按钮
 
-适用于小米手环 11 国行标准版（`q66cn`，固件 `4.100.179`）的简体中文界面。`0.1.3` 正式版已通过真机测试。模块在 Canopus 管理器里显示为 `ride_end_prompt`，可与实时速度模块 `ride_card_swap` 同时启用，也可单独停用。
+骑行途中停下来，手环弹出结束提醒时，屏幕上会出现三个全宽按钮。点「结束运动」或「暂停」仍执行手环原有的操作。想继续记录这次骑行，点「忽略」就能关掉提醒。
 
-[下载 0.1.3 正式版](https://github.com/OldDream/xiaomi-band-11-cycling/releases/download/ride-end-prompt-v0.1.3/ride_end_prompt-0.1.3.canopus) · [发布说明](https://github.com/OldDream/xiaomi-band-11-cycling/releases/tag/ride-end-prompt-v0.1.3) · [安装与使用](../../README.md#安装与使用)
+**0.1.4 正式版已通过真机测试。** 适用于小米手环 11 国行标准版（`q66cn`，固件 `4.100.179`）的简体中文界面。
 
-它调整户外骑行中的「结束运动 / 暂停 / 忽略」这一版提醒。隐藏自行车图标和重复标题，保留两行问句。按钮为 212 × 122 像素的全宽直角，间距 8 像素，原文和点击处理由固件提供。
+[下载 0.1.4 正式版](https://github.com/OldDream/xiaomi-band-11-cycling/releases/download/ride-end-prompt-v0.1.4/ride_end_prompt-0.1.4.canopus) · [发布说明](https://github.com/OldDream/xiaomi-band-11-cycling/releases/tag/ride-end-prompt-v0.1.4) · [首次安装](../../README.md#安装与使用)
 
-![Mirage 中应用新布局的骑行提醒](../../evidence/ride-end-reminder.png)
+## 0.1.4 正式版
+
+**「忽略」更容易点中。** 以前点得稍低一些，手指可能落在按钮下方的空白处。现在浅绿色按钮向下延长了 14 像素，新增的区域也能点。「结束运动」和「暂停」的位置、大小都没变。
+
+| 0.1.3 | 0.1.4 |
+| :---: | :---: |
+| <img src="../../evidence/ride-end-reminder.png" width="172" alt="旧版忽略按钮下方留有较多空白"> | <img src="../../evidence/ride-end-reminder-0.1.4.png" width="172" alt="新版浅绿色忽略按钮向下延伸，底部空白变小"> |
+
+截图来自 Mirage 模拟器。
+
+**减少不必要的检查。** 其他类型的提醒出现时，模块会更早跳过。手环仍然决定何时弹出结束提醒，带「立即结束」和倒计时的界面保持原样。
+
+**从旧版升级**　用 AstroBox 直接导入新版，在 Canopus 管理器中确认 `ride_end_prompt` 已启用。重启手环，再从 Canopus 表盘点「安装 Canopus」或「Run」。已安装的实时速度模块无需重装。
+
+<details>
+<summary>以往版本与测试记录</summary>
 
 ## 0.1.3 正式版
 
@@ -26,10 +41,6 @@
 
 Mirage 已从 `0.1.0` 原位升级，并与实时速度 `0.1.5` 同时激活。宿主测试中，布局稳定后的 1,000 个周期只向界面线程投递了 250 次检查任务，没有重复写入布局。切换到其他运动后，投递次数为零。安装包 SHA-256 为 `ff89ac0eadba594d15535ca4ce7dbf0ddb4978a5aff97f6f5bcf028f6c9903f6`。
 
-## 安装与停用
-
-在 Canopus 管理器里选择 `ride_end_prompt`。连接、导入、激活及停用步骤见项目首页。[安装与使用](../../README.md#安装与使用) · [停用与恢复](../../README.md#停用与恢复)
-
 ## Mirage 验证
 
 以下按钮实测记录对应 `0.1.0`。
@@ -42,8 +53,16 @@ Mirage 已从 `0.1.0` 原位升级，并与实时速度 `0.1.5` 同时激活。�
 
 Mirage 测试通过原厂入口触发提醒。之后补做了真机试测，确认新版提醒可用。
 
+`0.1.0` 正式包 SHA-256 为 `b8e3e0830eba74d302bbef605ea724f11ea3ce1fa76b350bcb9c0c82f6724fe2`。
+
+</details>
+
+## 安装与停用
+
+在 Canopus 管理器里选择 `ride_end_prompt`。连接、导入、激活及停用步骤见项目首页。[安装与使用](../../README.md#安装与使用) · [停用与恢复](../../README.md#停用与恢复)
+
 ## 构建
 
 两个模块使用相同的构建和宿主测试入口。[重建安装包](../README.md#重建安装包) · [运行宿主回归](../README.md#宿主回归测试)
 
-`0.1.0` 正式包 SHA-256 为 `b8e3e0830eba74d302bbef605ea724f11ea3ce1fa76b350bcb9c0c82f6724fe2`。
+`0.1.4` 正式包 SHA-256 为 `f826e5c2e97f167361dd4d7520cadfd2acf14d61a915cdef89b92cabaee73600`。
